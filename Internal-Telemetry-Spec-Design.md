@@ -1,3 +1,7 @@
+### Introduction
+
+This document is prepared using Sunbird Telemetry Design Specification.
+
 ### Telemetry Event Types
 
 * Start, End
