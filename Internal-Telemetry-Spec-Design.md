@@ -79,7 +79,6 @@ All events have unique event codes i.e., (IDs).
 {
   "edata": {
     "action": "Required, Example - add_transformation",
-    "state": "Optional: Current State",
     "props": [
       {
         "property": "",
@@ -88,8 +87,8 @@ All events have unique event codes i.e., (IDs).
       }
     ],
     "transition": {
-      "fromState": "",
-      "toState": "",
+      "fromState": "Optional",
+      "toState": "Optional",
       "timeUnit": "",
       "duration": ""
     }
