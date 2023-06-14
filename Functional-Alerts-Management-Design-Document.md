@@ -1,0 +1,245 @@
+# Introduction
+
+The purpose of this design document is to outline the specifications and requirements for developing a CRUD API  to manage custom functional alerts. The API will be designed to work with various alerting managers such as Grafana Alerting Manager and Prometheus Alerting Manager, with the ability to extend it to other alerting managers in the future. 
+
+The API will also persist alert metadata in a database table and provide additional functionality to take actions on alerts.
+
+Goals and Objectives:
+
+- Alert Creation: Provide an interface to create new alerts.
+- Design should be extensible to support various alerting managers such as Grafana or prometheus.
+- Alert Configuration Management: Allow users to manage existing alerts.Update metadata for a alert rule or  delete an alert rule etc.
+- Alert Silencing: Provide the ability to silence alerts temporarily, either globally or for specific alerts, to suppress notifications during known events or maintenance activities.
+- Alert Visualisation: Provide a dashboard or visualisation interface to view and monitor the status of alerts in real-time.
+- Actions on alerts - Add Action Handler on each alert. Example increase node when disk usage is too high.
+- Notification Channels: Support multiple notification channels (e.g., web-console, email, SMS). Web-console is by default enabled.
+- Alert Escalation which requires immediate attention.
+
+# Table Schema Design
+
+1. Alerts table:
+
+	- Columns:
+		- id (Primary Key): Unique identifier for the alert.
+		- manager(String): Name of the alerting manager used. Enum (prometheus, grafana etc)
+		- name(String): Name of the alert.
+		- status(String): current state of the alert rule (draft, live, retired)
+		- description(String): Description of the alert.
+		- expression(String): Expression or condition for the alert.
+		- category(String): Enum (Infra, API, Ingestion, Processing etc)
+		- severity(String): Severity level of the alert. Enum(critical, warning etc)
+		- labels (Object): Labels if any.
+		- annotations (Object) : Annotations if any.
+		- Frequency(String): Interval at which the rule is evaluated.
+		- For (String): Once the alerting condition is breached. It should persist for this interval to be in firing state.
+		- metadata (Object). Optional metadata payload supported by underlying alerting manager.
+		- createdBy: User or system that created the alert.
+		- createdAt: Timestamp indicating when the alert was created.
+		- updatedBy: User of system that updated the alert
+		- updatedAt: Timestamp indicating when the alert was updated.
+
+# API Design
+
+# Alert Creation
+
+## Create a new alert
+
+**POST** /alerts
+
+**Request**
+
+```
+{
+    "id": "containerMemoryUsage",
+    "name": "Container Memory usage",
+    "manager": "grafana",
+    "description": "Fire an alert if the container memory usage goes above 80% within any namespace",
+    "expression": "sum(rate(container_cpu_usage_seconds_total)  by (container, namespace) > 80",
+    "severity": "warning",
+    "category": "infrastructure",
+    "for": "10m",
+    "frequency": "2m",
+    "labels": {
+        "component": "infra"
+    },
+    "annotations": {
+        "summary": "high memory usage"
+    },
+    "metadata": {},
+    "createdBy": "SYSTEM",
+    "createdAt": "01-01-2001",
+    "updatedBy": "SYSTEM",
+    "updatedAt": "01-01-2001"
+}
+```
+
+**Response**
+
+```
+{
+    "id": "api.alert.create",
+    "ver": "string",
+    "params": {
+        "resmsgid": "string",
+        "msgid": "string",
+        "status": "string",
+        "err": "string",
+        "errmsg": "string"
+    },
+    "responseCode": "string",
+    "result": {
+        "id": "string"
+    }
+}
+```
+
+# Alert Configuration Management:
+
+## Retrieve a list of all alerts.
+
+**POST** /alerts: 
+
+**Request**
+	
+```
+{
+  "request": {
+    "filters": {},
+    "limit: "",
+    "offset": ""
+  }
+}
+```
+
+**Response**
+
+```
+{
+  "id": "api.alert.list",
+  "ver": "1.0.0",
+  "params": {
+    "resmsgid": "string",
+    "msgid": "string",
+    "status": "string",
+    "err": "string",
+    "errmsg": "string"
+  },
+  "responseCode": "string",
+  "result": {
+    "alerts": [
+        {
+        ...alert metadata
+        }
+    ],
+    "count": 1
+  }
+}
+```
+
+## Retrieve details of a specific alert.
+
+**GET** /alerts/{alertId}: 
+
+**Response**
+
+```
+{
+    "id": "api.alert.get",
+    "ver": "1.0.0",
+    "params": {
+        "resmsgid": "string",
+        "msgid": "string",
+        "status": "string",
+        "err": "string",
+        "errmsg": "string"
+    },
+    "responseCode": "string",
+    "result": {
+        ...alert metadata
+    }
+}
+```
+
+## Update an existing alert.
+
+**PUT** /alerts/{alertId}: 
+
+**Request**
+```
+{
+    "name": "Container Memory usage",
+    "manager": "grafana",
+    "description": "Fire an alert if the container memory usage goes above 80% within any namespace",
+    "expression": "sum(rate(container_cpu_usage_seconds_total)  by (container, namespace) > 80"
+}
+```
+
+**Response**
+
+```
+{
+    "id": "api.alert.update",
+    "ver": "string",
+    "params": {
+        "resmsgid": "string",
+        "msgid": "string",
+        "status": "string",
+        "err": "string",
+        "errmsg": "string"
+    },
+    "responseCode": "string",
+    "result": {
+        "id": "string"
+    }
+}
+```
+
+## Delete an alert.
+
+**DELETE** /alerts/{alertId}
+
+**Response**
+
+```
+{
+    "id": "api.alert.delete",
+    "ver": "string",
+    "params": {
+        "resmsgid": "string",
+        "msgid": "string",
+        "status": "string",
+        "err": "string",
+        "errmsg": "string"
+    },
+    "responseCode": "string",
+    "result": {
+        "id": "string"
+    }
+}
+```
+
+## Publish an alert.
+
+**GET** /alerts/publish/{alertId}: 
+
+On publish of an alert rule only the system will go ahead and create the alert rules in the underlying alerting manager such as grafana or prometheus.
+
+Response
+
+```
+{
+    "id": "api.alert.publish",
+    "ver": "string",
+    "params": {
+        "resmsgid": "string",
+        "msgid": "string",
+        "status": "string",
+        "err": "string",
+        "errmsg": "string"
+    },
+    "responseCode": "string",
+    "result": {
+        "id": "string"
+    }
+}
+```
