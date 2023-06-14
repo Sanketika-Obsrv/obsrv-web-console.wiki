@@ -40,8 +40,6 @@ Goals and Objectives:
 
 # API Design
 
-# Alert Creation
-
 ## Create a new alert
 
 **POST** /alerts
@@ -92,8 +90,6 @@ Goals and Objectives:
     }
 }
 ```
-
-# Alert Configuration Management:
 
 ## Retrieve a list of all alerts.
 
