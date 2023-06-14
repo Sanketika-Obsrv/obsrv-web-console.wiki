@@ -39,6 +39,13 @@ Goals and Objectives:
 		- updatedBy: User of system that updated the alert
 		- updatedAt: Timestamp indicating when the alert was updated.
 
+2 Silence Rules table:
+	- Columns:
+		- id (Primary Key): Unique identifier for the silence rule.
+		- startTime: Start date and time of the silence rule.
+		- endTime: End date and time of the silence rule.
+		- scope (JSON) scope for the silence rule. Based on the scope passed, it'll silence all alerts which matches the scope.
+
 # API Design
 
 ## Create a new alert
@@ -131,7 +138,7 @@ Goals and Objectives:
 
 ## Retrieve details of a specific alert.
 
-**GET** /alerts/{alertId}: 
+**GET** /alerts/{alertId} 
 
 **Response**
 
@@ -155,7 +162,7 @@ Goals and Objectives:
 
 ## Update an existing alert.
 
-**PUT** /alerts/{alertId}: 
+**PUT** /alerts/{alertId} 
 
 **Request**
 ```
@@ -213,7 +220,7 @@ Goals and Objectives:
 
 ## Publish an alert.
 
-**GET** /alerts/publish/{alertId}: 
+**GET** /alerts/publish/{alertId}
 
 On publish of an alert rule only the system will go ahead and create the alert rules in the underlying alerting manager such as grafana or prometheus.
 
@@ -233,6 +240,58 @@ Response
     "responseCode": "string",
     "result": {
         "id": "string"
+    }
+}
+```
+
+## Escalate an alert.
+
+GET /alerts/escalate/{alertId}
+
+Escalate an alert that requires immediate attention.
+
+Response
+
+```
+{
+    "id": "api.alert.escalate",
+    "ver": "string",
+    "params": {
+        "resmsgid": "string",
+        "msgid": "string",
+        "status": "string",
+        "err": "string",
+        "errmsg": "string"
+    },
+    "responseCode": "string",
+    "result": {
+        "id": "string"
+    }
+}
+```
+
+
+## Silence an Alert
+
+Approaches - 
+
+1 - An alert rule defines the conditions that trigger an alert. When an alert is triggered, it enters a specific state, such as "pending," "firing," or "resolved.". To silence an alert, you can modify the alert rule associated with it or set the state of the alert to "pending" or "suppressed.". In the new state it won't fire new alerts. This approach is used by Grafana alerting manager.
+
+POST /alerts/silence - Silence alerts
+
+Silences alerts based on the passed scope.
+
+Request
+
+```
+{
+    "startTime": "",
+    "endTime": "",
+    "scope": {
+        "ruleName": "highDiskUsage",
+        "labels": {
+            "component": "Infrastructure"
+        }
     }
 }
 ```
