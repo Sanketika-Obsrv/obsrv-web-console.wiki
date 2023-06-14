@@ -9,11 +9,12 @@ Goals and Objectives:
 - Alert Creation: Provide an interface to create new alerts.
 - Design should be extensible to support various alerting managers such as Grafana or prometheus.
 - Alert Configuration Management: Allow users to manage existing alerts.Update metadata for a alert rule or  delete an alert rule etc.
-- Alert Silencing: Provide the ability to silence alerts temporarily, either globally or for specific alerts, to suppress notifications during known events or maintenance activities.
+- Alert Silencing: Provide the ability to silence alerts temporarily to suppress notifications during known events or maintenance activities.
 - Alert Visualisation: Provide a dashboard or visualisation interface to view and monitor the status of alerts in real-time.
 - Actions on alerts - Add Action Handler on each alert. Example increase node when disk usage is too high.
 - Notification Channels: Support multiple notification channels (e.g., web-console, email, SMS). Web-console is by default enabled.
 - Alert Escalation which requires immediate attention.
+- Lifecyle management of an alert - Draft -> Live -> Retired
 
 # Table Schema Design
 
