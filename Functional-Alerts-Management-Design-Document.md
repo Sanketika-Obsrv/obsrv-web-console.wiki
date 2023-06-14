@@ -63,11 +63,7 @@ Goals and Objectives:
     "annotations": {
         "summary": "high memory usage"
     },
-    "metadata": {},
-    "createdBy": "SYSTEM",
-    "createdAt": "01-01-2001",
-    "updatedBy": "SYSTEM",
-    "updatedAt": "01-01-2001"
+    "metadata": {}
 }
 ```
 
