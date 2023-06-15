@@ -31,8 +31,8 @@ Goals and Objectives:
 		- severity(String): Severity level of the alert. Enum(critical, warning etc)
 		- labels (Object): Labels if any.
 		- annotations (Object) : Annotations if any.
-		- Frequency(String): Interval at which the rule is evaluated.
-		- For (String): Once the alerting condition is breached. It should persist for this interval to be in firing state.
+		- frequency(String): Interval at which the rule is evaluated.
+		- for (String): Once the alerting condition is breached. It should persist for this interval to be in firing state.
 		- metadata (Object). Optional metadata payload supported by underlying alerting manager.
 		- createdBy: User or system that created the alert.
 		- createdAt: Timestamp indicating when the alert was created.
