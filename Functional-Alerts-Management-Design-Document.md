@@ -392,8 +392,10 @@ Request
 
 ```
 {
-    "labels": {
-        "component": "infrastructure"
+    "filters": {
+        "labels": {
+            "component": "infrastructure"
+        }
     }
 }
 ```
