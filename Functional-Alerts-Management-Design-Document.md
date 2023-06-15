@@ -566,6 +566,57 @@ Result - nodeTotalApiCalls{job="web-console-ext", component="infra"} < 20
 Result -   (nodeFailedApiCalls{job="web-console-ext", component="infra"} / nodeTotalApiCalls{job="web-console-ext", component="infra"} ) < 10
 
 
+```
+{
+    "models": [
+        {
+            "refId": "A",
+            "expr": "nodeFailedApiCalls",
+            "labels": [
+                {
+                    "key": "job",
+                    "operator": "=",
+                    "value": "web-console-ext"
+                }
+            ]
+        },
+        {
+            "refId": "B",
+            "expr": 1
+        }
+    ],
+    "operations": [
+        {
+            "index": 0,
+            "type": "unary",
+            "operation": "sum",
+            "context": {
+                "by": "job"
+            },
+            "params": [
+                "A"
+            ],
+            "refId": "C"
+        },
+        {
+            "index": 1,
+            "type": "binary",
+            "operation": "lt",
+            "context": {
+                "by": "job"
+            },
+            "params": [
+                "C",
+                "B"
+            ]
+        }
+    ]
+}
+```
+
+Result = (sum by (job) nodeTotalApiCalls{job="web-console-ext"}) < 1
+
+
 # Actions Handler API for alerts <TODO>
 
 
