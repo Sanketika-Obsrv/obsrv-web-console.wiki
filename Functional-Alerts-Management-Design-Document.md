@@ -298,9 +298,7 @@ Request
 }
 ```
 
-# Query Build API <TODO>
-
-Query Builder API's
+# Query Builder API <TODO>
 
 1 - Get list of all the metrics
 
