@@ -306,7 +306,7 @@ Query Builder API's
 
 GET /alerts/metrics
 
-This endpoint will internally interact with the prometheus /api/v1/metadata and list out all the available metrics available.
+This endpoint will internally interact with the prometheus and list out all the available metrics available.
 
 Response 
 
