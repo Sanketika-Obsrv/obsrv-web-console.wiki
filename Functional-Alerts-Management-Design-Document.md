@@ -52,6 +52,8 @@ Goals and Objectives:
 
 **POST** /alerts
 
+Based on the manager, System will create alerts in the underlying alerting manager.
+
 **Request**
 
 ```
