@@ -445,6 +445,122 @@ Response
 }
 ```
 
+4 - Query builder
+
+POST - /alerts/query/build
+
+models will define all the operands<metric or literal value etc> which are required in the expression
+refId - reference to the operand to be used in the further operations
+labels - Optional - If given will add the labels to the operands.
+
+Request
+
+```
+{
+    "models": [
+        {
+            "refId": "A",
+            "expr": "nodeTotalApiCalls",
+            "labels": [
+                {
+                    "key": "job",
+                    "operator": "=",
+                    "value": "web-console-ext"
+                },
+                {
+                    "key": "component",
+                    "operator": "=",
+                    "value": "infra"
+                }
+            ]
+        },
+        {
+            "refId": "B",
+            "expr": "20"
+        }
+    ],
+    "operations": [
+        {
+            "type": "binary",
+            "operation": "lt",
+            "params": [
+                "A",
+                "B"
+            ]
+        }
+    ]
+}
+```
+
+Result - nodeTotalApiCalls{job="web-console-ext", component="infra"} < 20
+
+```
+{
+    "models": [
+        {
+            "refId": "A",
+            "expr": "nodeFailedApiCalls",
+            "labels": [
+                {
+                    "key": "job",
+                    "operator": "=",
+                    "value": "web-console-ext"
+                },
+                {
+                    "key": "component",
+                    "operator": "=",
+                    "value": "infra"
+                }
+            ]
+        },
+        {
+            "refId": "A",
+            "expr": "nodeTotalApiCalls",
+            "labels": [
+                {
+                    "key": "job",
+                    "operator": "=",
+                    "value": "web-console-ext"
+                },
+                {
+                    "key": "component",
+                    "operator": "=",
+                    "value": "infra"
+                }
+            ]
+        },
+        {
+            "refId": "C",
+            "expr": 10
+        }
+    ],
+    "operations": [
+        {
+            "index": 0,
+            "type": "binary",
+            "operation": "/",
+            "params": [
+                "A",
+                "B"
+            ],
+            "refId": "D"
+        },
+        {
+            "index": 1,
+            "type": "binary",
+            "operation": "lt",
+            "params": [
+                "D",
+                "C"
+            ]
+        }
+    ]
+}
+```
+
+
+Result -   (nodeFailedApiCalls{job="web-console-ext", component="infra"} / nodeTotalApiCalls{job="web-console-ext", component="infra"} ) < 10
+
 # Actions Handler API for alerts <TODO>
 
 
