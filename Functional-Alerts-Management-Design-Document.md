@@ -300,6 +300,88 @@ Request
 
 # Query Build API <TODO>
 
+Query Builder API's
+
+1 - Get list of all the metrics
+
+GET /alerts/metrics
+
+This endpoint will internally interact with the prometheus /api/v1/metadata and list out all the available metrics available.
+
+Response 
+
+```
+{
+    "status": "success",
+    "data": {
+        "node_total_api_calls": [
+            {
+                "type": "counter",
+                "help": "The total number of API calls made",
+                "unit": ""
+            }
+        ],
+        "node_failed_api_calls": [
+            {
+                "type": "counter",
+                "help": "The total number of Failed API calls made",
+                "unit": ""
+            }
+        ]
+    }
+}
+```
+
+2- Get metadata for a specific metric
+
+POST /alerts/metric
+
+This endpoint will fetch all the metadata for a given metric.
+Metadata includes all the resolved values for the label
+
+Request 
+
+```
+{
+    "start": "",
+    "end": "",
+    "metric": "node_total_api_calls"
+}
+```
+
+Response
+
+```
+{
+    "status": "success",
+    "data": [
+        {
+            "__name__": "node_total_api_calls",
+            "endpoint": "http-web-console",
+            "entity": "prometheus",
+            "exported_endpoint": "/api/v1/query",
+            "instance": "10.10.1.180:3000",
+            "job": "web-console-ext",
+            "namespace": "web-console",
+            "pod": "web-console-567df9f98b-lzqvm",
+            "release": "monitoring",
+            "service": "web-console-ext"
+        },
+        {
+            "__name__": "node_total_api_calls",
+            "endpoint": "http-web-console",
+            "entity": "prometheus",
+            "exported_endpoint": "/api/v1/query_range",
+            "instance": "10.10.1.180:3000",
+            "job": "web-console-ext",
+            "namespace": "web-console",
+            "pod": "web-console-567df9f98b-lzqvm",
+            "release": "monitoring",
+            "service": "web-console-ext"
+        }
+    ]
+}
+```
 
 
 # Actions Handler API for alerts <TODO>
