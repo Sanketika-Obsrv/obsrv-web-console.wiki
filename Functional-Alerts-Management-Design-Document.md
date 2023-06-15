@@ -388,6 +388,8 @@ POST /alerts/metrics/search
 This endpoint should be able to search all the metrics based on the passed payload. 
 Payload can be a label name etc.
 
+If the filters is not passed, it'll return all the metrics along with their resolved labels values.
+
 Request 
 
 ```
