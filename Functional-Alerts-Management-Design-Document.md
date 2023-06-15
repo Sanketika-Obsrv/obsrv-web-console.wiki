@@ -461,6 +461,8 @@ Supported binary operations
 
 Request
 
+Example - 1
+
 ```
 {
     "models": [
@@ -498,7 +500,9 @@ Request
 }
 ```
 
-Result - nodeTotalApiCalls{job="web-console-ext", component="infra"} < 20
+Result - **nodeTotalApiCalls{job="web-console-ext", component="infra"} < 20**
+
+Example - 2
 
 ```
 {
@@ -565,7 +569,10 @@ Result - nodeTotalApiCalls{job="web-console-ext", component="infra"} < 20
 ```
 
 
-Result -   (nodeFailedApiCalls{job="web-console-ext", component="infra"} / nodeTotalApiCalls{job="web-console-ext", component="infra"} ) < 10
+Result -   **(nodeFailedApiCalls{job="web-console-ext", component="infra"} / nodeTotalApiCalls{job="web-console-ext", component="infra"} ) < 10**
+
+
+Example - 3
 
 
 ```
@@ -616,7 +623,7 @@ Result -   (nodeFailedApiCalls{job="web-console-ext", component="infra"} / nodeT
 }
 ```
 
-Result = (sum by (job) nodeTotalApiCalls{job="web-console-ext"}) < 1
+Result = **(sum by (job) nodeTotalApiCalls{job="web-console-ext"}) < 1**
 
 
 # Actions Handler API for alerts <TODO>
