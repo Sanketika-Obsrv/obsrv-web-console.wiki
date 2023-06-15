@@ -453,6 +453,10 @@ models will define all the operands<metric or literal value etc> which are requi
 refId - reference to the operand to be used in the further operations
 labels - Optional - If given will add the labels to the operands.
 
+Supported binary operations 
+
++, -, *, /, %, ^, !=, ==, >, <, >=, <=, and , or
+
 Request
 
 ```
@@ -561,9 +565,9 @@ Result - nodeTotalApiCalls{job="web-console-ext", component="infra"} < 20
 
 Result -   (nodeFailedApiCalls{job="web-console-ext", component="infra"} / nodeTotalApiCalls{job="web-console-ext", component="infra"} ) < 10
 
+
 # Actions Handler API for alerts <TODO>
 
 
 # Notification Channel API <TODO>
-
 
