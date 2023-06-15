@@ -39,7 +39,7 @@ Goals and Objectives:
 		- updatedBy: User of system that updated the alert
 		- updatedAt: Timestamp indicating when the alert was updated.
 
-2 Silence Rules table:
+2. Silence Rules table:
 	- Columns:
 		- id (Primary Key): Unique identifier for the silence rule.
 		- startTime: Start date and time of the silence rule.
