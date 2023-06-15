@@ -447,7 +447,7 @@ Response
 }
 ```
 
-4 - Query builder
+## 4 - Query builder
 
 POST - /alerts/query/build
 
