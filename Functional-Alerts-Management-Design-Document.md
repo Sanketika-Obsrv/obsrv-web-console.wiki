@@ -300,7 +300,7 @@ Request
 
 # Query Builder API <TODO>
 
-1 - Get list of all the metrics
+## 1 - Get list of all the metrics
 
 GET /alerts/metrics
 
@@ -330,7 +330,7 @@ Response
 }
 ```
 
-2- Get metadata for a specific metric
+## 2- Get metadata for a specific metric
 
 POST /alerts/metric
 
@@ -381,6 +381,67 @@ Response
 }
 ```
 
+## 3- Search Metrics
+
+POST /alerts/metrics/search
+
+This endpoint should be able to search all the metrics based on the passed payload. 
+Payload can be a label name etc.
+
+Request 
+
+```
+{
+    "labels": {
+        "component": "infrastructure"
+    }
+}
+```
+
+Response
+
+```
+{
+    "status": "success",
+    "data": {
+        "node_total_api_calls": [
+            {
+                "type": "counter",
+                "help": "The total number of API calls made",
+                "unit": "",
+                "data": [
+                    {
+                        "__name__": "node_total_api_calls",
+                        "endpoint": "http-web-console",
+                        "entity": "prometheus",
+                        "exported_endpoint": "/api/v1/query",
+                        "instance": "10.10.1.180:3000",
+                        "job": "web-console-ext",
+                        "namespace": "web-console",
+                        "pod": "web-console-567df9f98b-lzqvm",
+                        "release": "monitoring",
+                        "service": "web-console-ext",
+                        "component": "infrastructure"
+                    },
+                    {
+                        "__name__": "node_total_api_calls",
+                        "endpoint": "http-web-console",
+                        "entity": "prometheus",
+                        "exported_endpoint": "/api/v1/query_range",
+                        "instance": "10.10.1.180:3000",
+                        "job": "web-console-ext",
+                        "namespace": "web-console",
+                        "pod": "web-console-567df9f98b-lzqvm",
+                        "release": "monitoring",
+                        "service": "web-console-ext",
+                        "component": "infrastructure"
+                    }
+                ]
+            }
+        ]
+    }
+}
+```
 
 # Actions Handler API for alerts <TODO>
 
