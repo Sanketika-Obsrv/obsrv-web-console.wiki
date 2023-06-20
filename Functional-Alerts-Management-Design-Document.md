@@ -631,3 +631,102 @@ Result = **(sum by (job) nodeTotalApiCalls{job="web-console-ext"}) < 1**
 
 # Notification Channel API <TODO>
 
+
+1. Notification Channel Table:
+	- Columns:
+		- id (Primary Key): Unique identifier for the notification Channel.
+		- manager(String): Name of the alerting manager used. Enum (prometheus, grafana etc).
+		- name(String): Unique Name of the Notification Channel.
+		- type(String): Type of the Supported Notification Channel. Enum(Slack, Email etc).
+		- config(JSON): configurations required for the notification channel to work.
+	       - createdBy: User or system that created the channel.
+		- createdAt: Timestamp indicating when the channel was created.
+		- updatedBy: User of system that updated the channel.
+		- updatedAt: Timestamp indicating when the channel was updated.
+
+Example
+
+
+API  DESIGN
+
+
+
+Supported channels
+
+
+1. Supported Channels Master data
+
+GET /alerts/alert-notification/supported-channels
+
+This endpoint should return list of all the supported channels Types in the system. This list can give template also based on the selection UI can render forms based on selected channel.
+
+2. create channel
+
+POST /alerts/alert-notification
+
+This endpoint is used to create a new notification Channel in the system based on the selected manager.
+
+Request 
+
+```
+
+{
+    "manager": "grafana",
+    "id": 1,
+    "name": "Slack Notification Channel",
+    "type": "Slack",
+    "config": {
+        "webHookUrl": "",
+        "matcher": {
+            "labels": {
+                "sendNotification": "grafana-alerts"
+            }
+        }
+    },
+    "createdBy": "SYSTEM",
+    "updatedBy": "SYSTEM",
+    "createdAt": "2018-04-23T14:44:09+02:00",
+    "updatedAt": "2018-08-20T15:47:49+02:00"
+}
+```
+
+3. Update channel
+
+PATCH /alerts/alert-notification/${id}
+
+This endpoint is used to update a new notification Channel in the system.
+
+Request 
+
+```
+{
+    "config": {
+        "webHookUrl": ""
+    }
+}
+```
+
+4. Delete channel
+
+DELETE /alerts/alert-notification/${id}
+
+5. Get all channels
+
+POST /alerts/alert-notification/search
+
+Request 
+
+```
+{
+  "request": {
+    "filters": {},
+    "limit: "",
+    "offset": ""
+  }
+}
+```
+
+6. Get channel by id 
+
+GET /alerts/alert-notification/${id}
+
