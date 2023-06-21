@@ -632,7 +632,7 @@ Result = **(sum by (job) nodeTotalApiCalls{job="web-console-ext"}) < 1**
 # Notification Channel API <TODO>
 
 
-1. Notification Channel Table:
+## 1. Notification Channel Table:
 	- Columns:
 		- id (Primary Key): Unique identifier for the notification Channel.
 		- manager(String): Name of the alerting manager used. Enum (prometheus, grafana etc).
@@ -644,25 +644,25 @@ Result = **(sum by (job) nodeTotalApiCalls{job="web-console-ext"}) < 1**
 		- updatedBy: User of system that updated the channel.
 		- updatedAt: Timestamp indicating when the channel was updated.
 
-Example
 
+## API  DESIGN
 
-API  DESIGN
+Headers
 
+```
+Accept: application/json
+Content-Type: application/json
+```
 
+## 1. Supported Channels Master data
 
-Supported channels
+GET /alerts/notification/supported-channels
 
+This endpoint should return list of all the supported channels Types masterdata in the system.
 
-1. Supported Channels Master data
+## 2. create channel
 
-GET /alerts/alert-notification/supported-channels
-
-This endpoint should return list of all the supported channels Types in the system. This list can give template also based on the selection UI can render forms based on selected channel.
-
-2. create channel
-
-POST /alerts/alert-notification
+POST /alerts/notification
 
 This endpoint is used to create a new notification Channel in the system based on the selected manager.
 
@@ -690,9 +690,9 @@ Request
 }
 ```
 
-3. Update channel
+## 3. Update channel
 
-PATCH /alerts/alert-notification/${id}
+PATCH /alerts/notification/${id}
 
 This endpoint is used to update a new notification Channel in the system.
 
@@ -706,13 +706,13 @@ Request
 }
 ```
 
-4. Delete channel
+## 4. Delete channel
 
-DELETE /alerts/alert-notification/${id}
+DELETE /alerts/notification/${id}
 
-5. Get all channels
+## 5. Get all channels
 
-POST /alerts/alert-notification/search
+POST /alerts/notification/search
 
 Request 
 
@@ -726,7 +726,10 @@ Request
 }
 ```
 
-6. Get channel by id 
+## 6. Get channel by id 
 
-GET /alerts/alert-notification/${id}
+GET /alerts/notification/${id}
 
+## 7. Test notification Channel
+
+GET /alerts/notification/test/${id}
