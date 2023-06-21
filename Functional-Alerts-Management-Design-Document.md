@@ -99,7 +99,7 @@ Based on the manager, System will create alerts in the underlying alerting manag
 
 ## Retrieve a list of all alerts.
 
-**POST** /alerts: 
+**POST** /alerts/search: 
 
 **Request**
 	
