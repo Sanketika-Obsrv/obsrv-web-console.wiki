@@ -644,7 +644,7 @@ Result = **(sum by (job) nodeTotalApiCalls{job="web-console-ext"}) < 1**
 		- updatedBy: User of system that updated the channel.
 		- updatedAt: Timestamp indicating when the channel was updated.
 
-![](https://drive.google.com/file/d/1VpRlCJZtfzyAhed5baL1KnhQniUJzzyu/view?usp=share_link)
+[Creation Workflow Diagram](https://drive.google.com/file/d/1VpRlCJZtfzyAhed5baL1KnhQniUJzzyu/view)
 
 ## API  DESIGN
 
