@@ -693,7 +693,7 @@ Request
 }
 ```
 
-3. Publish Channel
+## 3. Publish Channel
 
 GET /alerts/notification/publish/${id}
 
