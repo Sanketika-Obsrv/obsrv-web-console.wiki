@@ -32,7 +32,7 @@ Goals and Objectives:
 		- labels (Object): Labels if any.
 		- annotations (Object) : Annotations if any.
 		- frequency(String): Interval at which the rule is evaluated.
-		- for (String): Once the alerting condition is breached. It should persist for this interval to be in firing state.
+		- interval (String): Once the alerting condition is breached. It should persist for this interval to be in firing state.
 		- metadata (Object). Optional metadata payload supported by underlying alerting manager.
 		- createdBy: User or system that created the alert.
 		- createdAt: Timestamp indicating when the alert was created.
@@ -65,7 +65,7 @@ Based on the manager, System will create alerts in the underlying alerting manag
     "expression": "sum(rate(container_cpu_usage_seconds_total)  by (container, namespace) > 80",
     "severity": "warning",
     "category": "infrastructure",
-    "for": "10m",
+    "interval": "10m",
     "frequency": "2m",
     "labels": {
         "component": "infra"
