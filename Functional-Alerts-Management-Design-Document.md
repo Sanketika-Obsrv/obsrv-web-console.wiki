@@ -636,6 +636,7 @@ Result = **(sum by (job) nodeTotalApiCalls{job="web-console-ext"}) < 1**
 	- Columns:
 		- id (Primary Key): Unique identifier for the notification Channel.
 		- manager(String): Name of the alerting manager used. Enum (prometheus, grafana etc).
+                - status (String): status Enum(live, draft, retired)
 		- name(String): Unique Name of the Notification Channel.
 		- type(String): Type of the Supported Notification Channel. Enum(Slack, Email etc).
 		- config(JSON): configurations required for the notification channel to work.
@@ -692,7 +693,14 @@ Request
 }
 ```
 
-## 3. Update channel
+3. Publish Channel
+
+GET /alerts/notification/publish/${id}
+
+This endpoint will take the config and create a notification channel in the underlying alerting manager based on the selected manager type.
+
+
+## 4. Update channel
 
 PATCH /alerts/notification/${id}
 
@@ -708,11 +716,11 @@ Request
 }
 ```
 
-## 4. Delete channel
+## 5. Delete channel
 
 DELETE /alerts/notification/${id}
 
-## 5. Get all channels
+## 6. Get all channels
 
 POST /alerts/notification/search
 
@@ -728,10 +736,10 @@ Request
 }
 ```
 
-## 6. Get channel by id 
+## 7. Get channel by id 
 
 GET /alerts/notification/${id}
 
-## 7. Test notification Channel
+## 8. Test notification Channel
 
 GET /alerts/notification/test/${id}
