@@ -678,9 +678,10 @@ Request
     "type": "Slack",
     "config": {
         "webHookUrl": "",
+        "channel": "grafana-alerts",
         "matcher": {
             "labels": {
-                "sendNotification": "grafana-alerts"
+                "sendNotification": "slack"
             }
         }
     },
