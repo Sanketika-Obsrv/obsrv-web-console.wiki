@@ -342,6 +342,7 @@ Workflow -
 - User selects the threshold value against the operator.
 - User can visualize the whole workflow in an chart where both metric and threshold value is rendered.
 
+[UI Query Builder Workflow](https://drive.google.com/file/d/14cOhv_u6zAQxFoo6Hfz9oDr1kXY18f0s/view?usp=share_link)
 
 ## Alias API 
 
@@ -556,6 +557,8 @@ Request
 
 Note:- This feature is available once the channel is in live state. It will appear as a dialog box in the UI.
 
+[UI Screen To Send Test Message to a channel](https://drive.google.com/file/d/1RRWIx8O2FcIjmpp8zTsmVLWfe8VGchcN/view?usp=share_link)
+
 
 ### Attaching a channel to Rule.
 
@@ -566,28 +569,30 @@ Solution:-
 2 - While creating the alert,  user will be given the option to select from a pre configured list of channels.
 3- User selects a channel and internally it gets linked to respective channel.
 
-UI Screens.
+[UI Screen to attach a rule to a notification channel](https://drive.google.com/file/d/1cvvL8IYEStxD-hmH2IpC79kLW7ylMANG/view?usp=share_link)
+
+
+## UI Screens
 
 Create Notification
 
 Email 
 
-Slack
+[Slack Notification Channel (Creation)](https://drive.google.com/file/d/1pDNBgcQ6hgWMQM82NWUy64ZEUGGsz5Ai/view?usp=share_link)
 
-List Notification
+[List Notifications Page](https://drive.google.com/file/d/1117ACv7EACHKsLPQqvtjfOF9xnn5vqgo/view?usp=share_link)
 
-Notification Detail Page
+[Notification Details Page](https://drive.google.com/file/d/19bbf-mH6WTEKU-IuoCwdbs0AlkkPFpUp/view?usp=share_link)
 
-Alert Create
+[Alert Rule Creation Form](https://drive.google.com/file/d/1KMgby2Vr5uqs_NXoaaSxmjeaX6bRubgT/view?usp=share_link)
 
-Query Builder
+[Query Builder Component](https://drive.google.com/file/d/14q4qaor8TGXrK5aHTXVbKuLJEYYsBaJn/view?usp=share_link)
 
-Alert Search
+[Alerts List Page](https://drive.google.com/file/d/1-ZJ0AiA7Lky_J4-IMrGKrHGlphznOLUO/view?usp=share_link)
 
-Alert Detail
+[Alerts Detail Page](https://drive.google.com/file/d/1zxf47M54M4VFr8zW-J0MGgT0a9JAhEdc/view?usp=share_link)
 
 ## Query builder
-
 
 POST - /alerts/query/build
 
