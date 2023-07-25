@@ -49,7 +49,6 @@ The API will also persist alert metadata in a database table and provide additio
 
 ### Create a new alert
 
-
 POST /alerts
 
 Based on the manager, System will create alerts in the underlying alerting manager.
@@ -352,7 +351,7 @@ Since prometheus metric can be too long. These API's will map and alias name to 
 UI will group all the metrics by the component and is used in the query builder workflow.
 
 
-1 - Create new Metric
+### Create new Metric
 
 
 POST /alerts/metric/alias
@@ -373,7 +372,7 @@ Request
 ```
 
 
-2 - Search Metrics 
+### Search Metrics 
 
 
 POST  /alerts/metric/search
@@ -392,11 +391,7 @@ Request
 }
 ```
 
-
-
-
-3- Update Metric
-
+### Update Metric
 
 PATCH /alerts/metrics/{{id}}
 Request
@@ -408,8 +403,7 @@ Request
 
 ```
 
-
-4- Delete Metric
+### Delete Metric
 
 DELETE /alerts/metrics/{{id}}
 
@@ -417,9 +411,7 @@ DELETE /alerts/metrics/{{id}}
 
 ## Notification Channel API 
 
-
 ### Notification Channel Table:
-
 
 ```
 - Columns:
@@ -449,14 +441,14 @@ Content-Type: application/json
 
 ```
 
-1. Supported Channels Master Data
+### Supported Channels Master Data
 
 GET /alerts/notification/supported-channels
 
 This endpoint should return list of all the supported channels Types masterdata in the system.
 
 
-2. Create channel
+### Create channel
 
 
 POST /alerts/notification
@@ -492,7 +484,7 @@ Request Example for Email Channel
 }
 ```
 
-3. Publish Channel
+### Publish Channel
 
 
 GET /alerts/notification/publish/${id}
@@ -500,7 +492,7 @@ GET /alerts/notification/publish/${id}
 This endpoint will take the config and create a notification channel in the underlying alerting manager based on the selected manager type.
 
 
-4. Update channel
+### Update channel
 
 
 PATCH /alerts/notification/${id}
@@ -518,13 +510,13 @@ Request
 
 ```
 
-5. Delete channel
+### Delete channel
 
 
 DELETE /alerts/notification/${id}
 
 
-6. Get all channels
+### Get all channels
 
 POST /alerts/notification/search
 
@@ -541,12 +533,12 @@ Request
 
 ```
 
-7. Get channel by id
+### Get channel by id
 
 
 GET /alerts/notification/${id}
 
-8. Test notification Channel
+### Test notification Channel
 
 
 POST /alerts/notification/test/${id}
