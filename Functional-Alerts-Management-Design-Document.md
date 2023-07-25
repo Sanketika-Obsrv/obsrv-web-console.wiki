@@ -574,15 +574,13 @@ Solution:-
 
 ## UI Screens
 
-Create Notification
-
-Email 
+[Email Notification Channel (Creation)](https://drive.google.com/file/d/1fsJXGjXJLRI3P2R41cR3PucGEL2g7mXy/view?usp=share_link)
 
 [Slack Notification Channel (Creation)](https://drive.google.com/file/d/1pDNBgcQ6hgWMQM82NWUy64ZEUGGsz5Ai/view?usp=share_link)
 
-[List Notifications Page](https://drive.google.com/file/d/1117ACv7EACHKsLPQqvtjfOF9xnn5vqgo/view?usp=share_link)
+[List Notification Channels Page](https://drive.google.com/file/d/1117ACv7EACHKsLPQqvtjfOF9xnn5vqgo/view?usp=share_link)
 
-[Notification Details Page](https://drive.google.com/file/d/19bbf-mH6WTEKU-IuoCwdbs0AlkkPFpUp/view?usp=share_link)
+[Notification Channel Details Page](https://drive.google.com/file/d/19bbf-mH6WTEKU-IuoCwdbs0AlkkPFpUp/view?usp=share_link)
 
 [Alert Rule Creation Form](https://drive.google.com/file/d/1KMgby2Vr5uqs_NXoaaSxmjeaX6bRubgT/view?usp=share_link)
 
@@ -591,6 +589,10 @@ Email
 [Alerts List Page](https://drive.google.com/file/d/1-ZJ0AiA7Lky_J4-IMrGKrHGlphznOLUO/view?usp=share_link)
 
 [Alerts Detail Page](https://drive.google.com/file/d/1zxf47M54M4VFr8zW-J0MGgT0a9JAhEdc/view?usp=share_link)
+
+[UI Screen to attach a Rule to a notification channel](https://drive.google.com/file/d/1cvvL8IYEStxD-hmH2IpC79kLW7ylMANG/view?usp=share_link)
+
+[UI Screen To Send Test Message to a channel](https://drive.google.com/file/d/1RRWIx8O2FcIjmpp8zTsmVLWfe8VGchcN/view?usp=share_link)
 
 ## Query builder
 
