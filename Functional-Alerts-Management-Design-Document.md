@@ -1,44 +1,42 @@
 # Introduction
 
-The purpose of this design document is to outline the specifications and requirements for developing a CRUD API  to manage custom functional alerts. The API will be designed to work with various alerting managers such as Grafana Alerting Manager and Prometheus Alerting Manager, with the ability to extend it to other alerting managers in the future. 
+The purpose of this design document is to outline the specifications and requirements for developing a CRUD API to manage custom functional alerts. The API will be designed to work with various alerting managers such as Grafana Alerting Manager and Prometheus Alerting Manager, with the ability to extend it to other alerting managers in the future.
 
 The API will also persist alert metadata in a database table and provide additional functionality to take actions on alerts.
 
-Goals and Objectives:
-
+## Goals and Objectives:
 - Alert Creation: Provide an interface to create new alerts.
 - Design should be extensible to support various alerting managers such as Grafana or prometheus.
-- Alert Configuration Management: Allow users to manage existing alerts.Update metadata for a alert rule or  delete an alert rule etc.
+- Alert Configuration Management: Allow users to manage existing alerts.Update metadata for a alert rule or delete an alert rule etc.
+- Life-cyle management of an alert - Draft -> Live -> Retired
 - Alert Silencing: Provide the ability to silence alerts temporarily to suppress notifications during known events or maintenance activities.
 - Alert Visualisation: Provide a dashboard or visualisation interface to view and monitor the status of alerts in real-time.
 - Actions on alerts - Add Action Handler on each alert. Example increase node when disk usage is too high.
 - Notification Channels: Support multiple notification channels (e.g., web-console, email, SMS). Web-console is by default enabled.
+- Query Builder and Visualization capability to end user to ease the flow of alert creation.
 - Alert Escalation which requires immediate attention.
-- Lifecyle management of an alert - Draft -> Live -> Retired
 
-# Table Schema Design
+## Table Schema Design
 
 1. Alerts table:
-
 	- Columns:
 		- id (Primary Key): Unique identifier for the alert.
 		- manager(String): Name of the alerting manager used. Enum (prometheus, grafana etc)
 		- name(String): Name of the alert.
-		- status(String): current state of the alert rule (draft, live, retired)
+		- status(String): current state of the alert rule (draft, live, retired etc)
 		- description(String): Description of the alert.
-		- expression(String): Expression or condition for the alert.
-		- category(String): Enum (Infra, API, Ingestion, Processing etc)
+		- expression(String): Conditional Expression for the alert rule.
+		- category(String):  (Infrastructure, API, Ingestion, Processing etc)
 		- severity(String): Severity level of the alert. Enum(critical, warning etc)
-		- labels (Object): Labels if any.
+		- labels (Object): Labels if Any.
 		- annotations (Object) : Annotations if any.
-		- frequency(String): Interval at which the rule is evaluated.
-		- interval (String): Once the alerting condition is breached. It should persist for this interval to be in firing state.
+		- frequency(String): How frequently to evaluate this rule (Ex - 1m, 1d etc).
+		- interval (String): Once the alerting condition is breached. It should persist for this interval to fire an alert.
 		- metadata (Object). Optional metadata payload supported by underlying alerting manager.
 		- createdBy: User or system that created the alert.
 		- createdAt: Timestamp indicating when the alert was created.
 		- updatedBy: User of system that updated the alert
 		- updatedAt: Timestamp indicating when the alert was updated.
-
 2. Silence Rules table:
 	- Columns:
 		- id (Primary Key): Unique identifier for the silence rule.
@@ -46,19 +44,21 @@ Goals and Objectives:
 		- endTime: End date and time of the silence rule.
 		- scope (JSON) scope for the silence rule. Based on the scope passed, it'll silence all alerts which matches the scope.
 
-# API Design
+## API Design
 
-## Create a new alert
 
-**POST** /alerts
+### Create a new alert
+
+
+POST /alerts
 
 Based on the manager, System will create alerts in the underlying alerting manager.
+Manager will be fetched from Environment variable.
 
-**Request**
+Request
 
 ```
 {
-    "id": "containerMemoryUsage",
     "name": "Container Memory usage",
     "manager": "grafana",
     "description": "Fire an alert if the container memory usage goes above 80% within any namespace",
@@ -73,11 +73,16 @@ Based on the manager, System will create alerts in the underlying alerting manag
     "annotations": {
         "summary": "high memory usage"
     },
-    "metadata": {}
+    "metadata": {
+        "metric": "sum(rate(container_cpu_usage_seconds_total)  by (container, namespace)",
+        "operator": "gt",
+        "threshold": "80"
+    }
 }
+
 ```
 
-**Response**
+Response
 
 ```
 {
@@ -95,14 +100,44 @@ Based on the manager, System will create alerts in the underlying alerting manag
         "id": "string"
     }
 }
+
 ```
 
-## Retrieve a list of all alerts.
+### Publish an alert.
 
-**POST** /alerts/search: 
 
-**Request**
-	
+GET /alerts/publish/{id}
+
+On publish of an alert rule only the system will create the alert Rule in the underlying alerting manager such as Grafana or prometheus configured for this rule.
+
+Response
+
+```
+{
+    "id": "api.alert.publish",
+    "ver": "string",
+    "params": {
+        "resmsgid": "string",
+        "msgid": "string",
+        "status": "string",
+        "err": "string",
+        "errmsg": "string"
+    },
+    "responseCode": "string",
+    "result": {
+        "id": "string"
+    }
+}
+
+```
+
+### Retrieve a list of all alerts.
+
+
+POST /alerts/search:
+
+Request
+
 ```
 {
   "request": {
@@ -111,9 +146,10 @@ Based on the manager, System will create alerts in the underlying alerting manag
     "offset": ""
   }
 }
+
 ```
 
-**Response**
+Response
 
 ```
 {
@@ -136,14 +172,15 @@ Based on the manager, System will create alerts in the underlying alerting manag
     "count": 1
   }
 }
+
 ```
 
-## Retrieve details of a specific alert.
+### Retrieve details of a specific alert.
 
-**GET** /alerts/{alertId} 
 
-**Response**
+GET /alerts/{id}
 
+Response
 ```
 {
     "id": "api.alert.get",
@@ -160,23 +197,30 @@ Based on the manager, System will create alerts in the underlying alerting manag
         ...alert metadata
     }
 }
+
 ```
 
-## Update an existing alert.
 
-**PUT** /alerts/{alertId} 
+### Update an existing alert.
 
-**Request**
+
+PUT /alerts/{id}
+
+Note :- Update will change the status of the record back to draft.
+User will have to publish again the same record for the effects to go live.
+
+Request
+
 ```
 {
     "name": "Container Memory usage",
     "manager": "grafana",
-    "description": "Fire an alert if the container memory usage goes above 80% within any namespace",
-    "expression": "sum(rate(container_cpu_usage_seconds_total)  by (container, namespace) > 80"
+    "description": "Fire an alert if the container memory usage goes above 80% within any namespace"
 }
+
 ```
 
-**Response**
+Response
 
 ```
 {
@@ -194,13 +238,20 @@ Based on the manager, System will create alerts in the underlying alerting manag
         "id": "string"
     }
 }
+
 ```
 
-## Delete an alert.
+### Retire an alert.
 
-**DELETE** /alerts/{alertId}
 
-**Response**
+DELETE /alerts/{id}
+
+Note:- This operation will delete the alert rule and associated policies from the underlying alert manager and the status is changed to retired.
+
+User can re publish the record again in the future.
+Web console UI will show the record as RETIRED. User will be given the option to re publish.
+
+Response
 
 ```
 {
@@ -218,40 +269,15 @@ Based on the manager, System will create alerts in the underlying alerting manag
         "id": "string"
     }
 }
-```
-
-## Publish an alert.
-
-**GET** /alerts/publish/{alertId}
-
-On publish of an alert rule only the system will go ahead and create the alert rules in the underlying alerting manager such as grafana or prometheus.
-
-Response
 
 ```
-{
-    "id": "api.alert.publish",
-    "ver": "string",
-    "params": {
-        "resmsgid": "string",
-        "msgid": "string",
-        "status": "string",
-        "err": "string",
-        "errmsg": "string"
-    },
-    "responseCode": "string",
-    "result": {
-        "id": "string"
-    }
-}
-```
 
-## Escalate an alert.
+### Escalate an alert.
+
 
 GET /alerts/escalate/{alertId}
 
 Escalate an alert that requires immediate attention.
-
 Response
 
 ```
@@ -270,12 +296,13 @@ Response
         "id": "string"
     }
 }
+
 ```
 
+### Silence an Alert <TODO>
 
-## Silence an Alert
 
-Approaches - 
+Approaches -
 
 1 - An alert rule defines the conditions that trigger an alert. When an alert is triggered, it enters a specific state, such as "pending," "firing," or "resolved.". To silence an alert, you can modify the alert rule associated with it or set the state of the alert to "pending" or "suppressed.". In the new state it won't fire new alerts. This approach is used by Grafana alerting manager.
 
@@ -291,171 +318,290 @@ Request
     "endTime": "",
     "scope": {
         "ruleName": "highDiskUsage",
-        "labels": {
-            "component": "Infrastructure"
-        }
+         ...others
+    }
+}
+
+```
+
+---
+
+## Query Builder Workflow
+
+
+This  workflow will make it easy for the user to configure a new functional alert. User can visualize the query and threshold value in run time using a chart.
+
+Chart will show both the query and configured threshold value in runtime.
+
+Since prometheus metrics can be too long and are usually not in a human readable format. To solve this issue we created some alias to prometheus metric mapping API's. (Next Section)
+
+Workflow - 
+
+- User selects the component. For example - Infrastructure
+- User will be shown a list of human readable metrics related to infrastructure component. Example - User selects CPU Usage (internally mapped to relevant prometheus metric).
+- User selects a operator (greater than or less than).
+- User selects the threshold value against the operator.
+- User can visualize the whole workflow in an chart where both metric and threshold value is rendered.
+
+
+## Alias API 
+
+
+Since prometheus metric can be too long. These API's will map and alias name to actual prometheus metric so that it can be shown in the UI. Also each metric is assigned a component.
+
+UI will group all the metrics by the component and is used in the query builder workflow.
+
+
+1 - Create new Metric
+
+
+POST /alerts/metric/alias
+
+This endpoint will create a new alias mapping for a metric
+
+Request
+
+```
+{
+    "alias": "Node CPU Usage (%)",
+    "component": "Infrastructure",
+    "metric": "(cluster:node_cpu:ratio_rate[$interval]{cluster=''}) * 100",
+    "context": {
+        "$interval": "5m"
     }
 }
 ```
 
-# Query Builder API <TODO>
 
-## 1 - Get list of all the metrics
+2 - Search Metrics 
 
-GET /alerts/metrics
 
-This endpoint will internally interact with the prometheus and list out all the available metrics available.
+POST  /alerts/metric/search
 
-Response 
+This endpoint will fetch all the mappings based on the passed filters. Filter can be a component. 
 
-```
-{
-    "status": "success",
-    "data": {
-        "node_total_api_calls": [
-            {
-                "type": "counter",
-                "help": "The total number of API calls made",
-                "unit": ""
-            }
-        ],
-        "node_failed_api_calls": [
-            {
-                "type": "counter",
-                "help": "The total number of Failed API calls made",
-                "unit": ""
-            }
-        ]
-    }
-}
-```
-
-## 2- Get metadata for a specific metric
-
-POST /alerts/metric
-
-This endpoint will fetch all the metadata for a given metric.
-Metadata includes all the resolved values for the label
-
-Request 
+Request
 
 ```
 {
-    "start": "",
-    "end": "",
-    "metric": "node_total_api_calls"
-}
-```
-
-Response
-
-```
-{
-    "status": "success",
-    "data": [
-        {
-            "__name__": "node_total_api_calls",
-            "endpoint": "http-web-console",
-            "entity": "prometheus",
-            "exported_endpoint": "/api/v1/query",
-            "instance": "10.10.1.180:3000",
-            "job": "web-console-ext",
-            "namespace": "web-console",
-            "pod": "web-console-567df9f98b-lzqvm",
-            "release": "monitoring",
-            "service": "web-console-ext"
-        },
-        {
-            "__name__": "node_total_api_calls",
-            "endpoint": "http-web-console",
-            "entity": "prometheus",
-            "exported_endpoint": "/api/v1/query_range",
-            "instance": "10.10.1.180:3000",
-            "job": "web-console-ext",
-            "namespace": "web-console",
-            "pod": "web-console-567df9f98b-lzqvm",
-            "release": "monitoring",
-            "service": "web-console-ext"
-        }
-    ]
-}
-```
-
-## 3- Search Metrics
-
-POST /alerts/metrics/search
-
-This endpoint should be able to search all the metrics based on the passed payload. 
-Payload can be a label name etc.
-
-If the filters is not passed, it'll return all the metrics along with their resolved labels values.
-
-Request 
-
-```
-{
-    "filters": {
-        "labels": {
+    "request": {
+        "filters": {
             "component": "infrastructure"
         }
     }
 }
 ```
 
-Response
+
+
+
+3- Update Metric
+
+
+PATCH /alerts/metrics/{{id}}
+Request
 
 ```
 {
-    "status": "success",
-    "data": {
-        "node_total_api_calls": [
-            {
-                "type": "counter",
-                "help": "The total number of API calls made",
-                "unit": "",
-                "data": [
-                    {
-                        "__name__": "node_total_api_calls",
-                        "endpoint": "http-web-console",
-                        "entity": "prometheus",
-                        "exported_endpoint": "/api/v1/query",
-                        "instance": "10.10.1.180:3000",
-                        "job": "web-console-ext",
-                        "namespace": "web-console",
-                        "pod": "web-console-567df9f98b-lzqvm",
-                        "release": "monitoring",
-                        "service": "web-console-ext",
-                        "component": "infrastructure"
-                    },
-                    {
-                        "__name__": "node_total_api_calls",
-                        "endpoint": "http-web-console",
-                        "entity": "prometheus",
-                        "exported_endpoint": "/api/v1/query_range",
-                        "instance": "10.10.1.180:3000",
-                        "job": "web-console-ext",
-                        "namespace": "web-console",
-                        "pod": "web-console-567df9f98b-lzqvm",
-                        "release": "monitoring",
-                        "service": "web-console-ext",
-                        "component": "infrastructure"
-                    }
-                ]
-            }
-        ]
+   "metric": "new metric expression"
+}
+
+```
+
+
+4- Delete Metric
+
+DELETE /alerts/metrics/{{id}}
+
+---
+
+## Notification Channel API 
+
+
+### Notification Channel Table:
+
+
+```
+- Columns:
+	- id (Primary Key): Unique identifier for the notification Channel.
+	- manager(String): Name of the alerting manager used. Enum (prometheus, grafana etc).
+            - status (String): status Enum(live, draft, retired)
+	- name(String): Unique Name of the Notification Channel.
+	- type(String): Type of the Supported Notification Channel. Enum(Slack, Email etc).
+	- config(JSON): configurations required for the notification channel to work.
+        -  createdBy: User or system that created the channel.
+	- createdAt: Timestamp indicating when the channel was created.
+	- updatedBy: User of system that updated the channel.
+	- updatedAt: Timestamp indicating when the channel was updated.
+
+```
+
+[Creation Workflow Diagram](https://drive.google.com/file/d/1VpRlCJZtfzyAhed5baL1KnhQniUJzzyu/view)
+
+
+### API DESIGN
+
+Headers
+
+```
+Accept: application/json
+Content-Type: application/json
+
+```
+
+1. Supported Channels Master Data
+
+GET /alerts/notification/supported-channels
+
+This endpoint should return list of all the supported channels Types masterdata in the system.
+
+
+2. Create channel
+
+
+POST /alerts/notification
+
+This endpoint is used to create a new notification Channel in the system based on the selected manager.
+
+Request Example for Slack Channel
+
+```
+{
+    "manager": "grafana",
+    "name": "Slack Notification Channel",
+    "type": "Slack",
+    "config": {
+        "webHookUrl": "",
+        "channel": "grafana-alerts"
+    }
+}
+
+```
+
+Request Example for Email Channel
+
+```
+{
+    "manager": "grafana",
+    "name": "functional-metrics-email",
+    "type": "email",
+    "config": {
+        "recipientAddresses": "yravinderkumar33@gmail.com;ravinder@sanketika.in",
+        "subject": "Obsrv Prod Alert"
     }
 }
 ```
 
-## 4 - Query builder
+3. Publish Channel
+
+
+GET /alerts/notification/publish/${id}
+
+This endpoint will take the config and create a notification channel in the underlying alerting manager based on the selected manager type.
+
+
+4. Update channel
+
+
+PATCH /alerts/notification/${id}
+
+This endpoint is used to update a new notification Channel in the system.
+
+Request
+
+```
+{
+    "config": {
+        "webHookUrl": ""
+    }
+}
+
+```
+
+5. Delete channel
+
+
+DELETE /alerts/notification/${id}
+
+
+6. Get all channels
+
+POST /alerts/notification/search
+
+Request
+
+```
+{
+  "request": {
+    "filters": {},
+    "limit: "",
+    "offset": ""
+  }
+}
+
+```
+
+7. Get channel by id
+
+
+GET /alerts/notification/${id}
+
+8. Test notification Channel
+
+
+POST /alerts/notification/test/${id}
+
+This endpoint is used to send a test message to the channel to verify the delivery or channel configuration. 
+Based on the config set for this channel. System will send out a test message.
+
+Request 
+
+```
+{
+    "message": "Hey There Testing !!"
+}
+```
+
+Note:- This feature is available once the channel is in live state. It will appear as a dialog box in the UI.
+
+
+### Attaching a channel to Rule.
+
+Problem statement - Once a channel is created and published, It needs to attached to an alert.
+
+Solution:- 
+1 - User needs to create and publish a channel
+2 - While creating the alert,  user will be given the option to select from a pre configured list of channels.
+3- User selects a channel and internally it gets linked to respective channel.
+
+UI Screens.
+
+Create Notification
+
+Email 
+
+Slack
+
+List Notification
+
+Notification Detail Page
+
+Alert Create
+
+Query Builder
+
+Alert Search
+
+Alert Detail
+
+## Query builder
+
 
 POST - /alerts/query/build
 
-models will define all the operands<metric or literal value etc> which are required in the expression
-refId - reference to the operand to be used in the further operations
-labels - Optional - If given will add the labels to the operands.
+models will define all the operands which are required in the expression refId - reference to the operand to be used in the further operations labels - Optional - If given will add the labels to the operands.
 
-Supported binary operations 
+Supported binary operations
 
 +, -, *, /, %, ^, !=, ==, >, <, >=, <=, and , or
 
@@ -498,9 +644,9 @@ Example - 1
         }
     ]
 }
-```
 
-Result - **nodeTotalApiCalls{job="web-console-ext", component="infra"} < 20**
+```
+Result - nodeTotalApiCalls{job="web-console-ext", component="infra"} < 20
 
 Example - 2
 
@@ -566,14 +712,12 @@ Example - 2
         }
     ]
 }
+
 ```
 
-
-Result -   **(nodeFailedApiCalls{job="web-console-ext", component="infra"} / nodeTotalApiCalls{job="web-console-ext", component="infra"} ) < 10**
-
+Result -  (nodeFailedApiCalls{job="web-console-ext", component="infra"} / nodeTotalApiCalls{job="web-console-ext", component="infra"} ) < 10
 
 Example - 3
-
 
 ```
 {
@@ -621,125 +765,9 @@ Example - 3
         }
     ]
 }
-```
-
-Result = **(sum by (job) nodeTotalApiCalls{job="web-console-ext"}) < 1**
-
-
-# Actions Handler API for alerts <TODO>
-
-
-# Notification Channel API <TODO>
-
-
-## 1. Notification Channel Table:
-	- Columns:
-		- id (Primary Key): Unique identifier for the notification Channel.
-		- manager(String): Name of the alerting manager used. Enum (prometheus, grafana etc).
-                - status (String): status Enum(live, draft, retired)
-		- name(String): Unique Name of the Notification Channel.
-		- type(String): Type of the Supported Notification Channel. Enum(Slack, Email etc).
-		- config(JSON): configurations required for the notification channel to work.
-	       - createdBy: User or system that created the channel.
-		- createdAt: Timestamp indicating when the channel was created.
-		- updatedBy: User of system that updated the channel.
-		- updatedAt: Timestamp indicating when the channel was updated.
-
-[Creation Workflow Diagram](https://drive.google.com/file/d/1VpRlCJZtfzyAhed5baL1KnhQniUJzzyu/view)
-
-## API  DESIGN
-
-Headers
 
 ```
-Accept: application/json
-Content-Type: application/json
-```
-
-## 1. Supported Channels Master data
-
-GET /alerts/notification/supported-channels
-
-This endpoint should return list of all the supported channels Types masterdata in the system.
-
-## 2. create channel
-
-POST /alerts/notification
-
-This endpoint is used to create a new notification Channel in the system based on the selected manager.
-
-Request 
-
-```
-
-{
-    "manager": "grafana",
-    "id": 1,
-    "name": "Slack Notification Channel",
-    "type": "Slack",
-    "config": {
-        "webHookUrl": "",
-        "channel": "grafana-alerts",
-        "matcher": {
-            "labels": {
-                "sendNotification": "slack"
-            }
-        }
-    },
-    "createdBy": "SYSTEM",
-    "updatedBy": "SYSTEM",
-    "createdAt": "2018-04-23T14:44:09+02:00",
-    "updatedAt": "2018-08-20T15:47:49+02:00"
-}
-```
-
-## 3. Publish Channel
-
-GET /alerts/notification/publish/${id}
-
-This endpoint will take the config and create a notification channel in the underlying alerting manager based on the selected manager type.
+Result = (sum by (job) nodeTotalApiCalls{job="web-console-ext"}) < 1
 
 
-## 4. Update channel
-
-PATCH /alerts/notification/${id}
-
-This endpoint is used to update a new notification Channel in the system.
-
-Request 
-
-```
-{
-    "config": {
-        "webHookUrl": ""
-    }
-}
-```
-
-## 5. Delete channel
-
-DELETE /alerts/notification/${id}
-
-## 6. Get all channels
-
-POST /alerts/notification/search
-
-Request 
-
-```
-{
-  "request": {
-    "filters": {},
-    "limit: "",
-    "offset": ""
-  }
-}
-```
-
-## 7. Get channel by id 
-
-GET /alerts/notification/${id}
-
-## 8. Test notification Channel
-
-GET /alerts/notification/test/${id}
+Actions Handler API for alerts <TODO>
