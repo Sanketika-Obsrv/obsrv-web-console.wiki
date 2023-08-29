@@ -90,12 +90,11 @@ Columns Description
 
 - Alerts table:
 	- Columns:
-		- id: Unique identifier for the alert.
 		- manager: Name of the alerting manager used. Enum (prometheus, grafana etc)
 		- name: Name of the alert.
 		- status: current state of the alert rule (draft, live, retired etc)
 		- description: Description of the alert.
-		- expression: Conditional Expression for the alert rule.
+		- expression: Expression for the alert rule.
 		- category:  (Infrastructure, API, Ingestion, Processing etc)
 		- severity: Severity level of the alert. Enum(critical, warning etc)
 		- labels: Labels if Any.
@@ -219,27 +218,6 @@ Response
 
 
 GET /alerts/{id}
-
-Response
-```
-{
-    "id": "api.alert.get",
-    "ver": "1.0.0",
-    "params": {
-        "resmsgid": "string",
-        "msgid": "string",
-        "status": "string",
-        "err": "string",
-        "errmsg": "string"
-    },
-    "responseCode": "string",
-    "result": {
-        ...alert metadata
-    }
-}
-
-```
-
 
 ### Update an existing alert.
 
