@@ -127,6 +127,7 @@ Columns Description
 		- alias - alias human readable name for the long prometheus expression
 		- component - component to attach to an expression like API, infra etc
 		- metric - prometheus metric expression
+                - context - optional context object
 
 ## API Design
 
