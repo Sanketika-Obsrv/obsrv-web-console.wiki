@@ -18,31 +18,97 @@ The API will also persist alert metadata in a database table and provide additio
 
 ## Table Schema Design
 
+```
+
+CREATE TABLE "public"."alerts" (
+    "id" varchar NOT NULL,
+    "manager" varchar,
+    "name" varchar,
+    "status" varchar,
+    "description" varchar,
+    "expression" varchar,
+    "severity" varchar,
+    "category" varchar,
+    "annotations" json DEFAULT '{}'::json,
+    "labels" json DEFAULT '{}'::json,
+    "frequency" varchar DEFAULT '1m'::character varying,
+    "interval" varchar DEFAULT '1m'::character varying,
+    "metadata" json DEFAULT '{}'::json,
+    "created_by" varchar DEFAULT 'SYSTEM'::character varying,
+    "updated_by" varchar DEFAULT 'SYSTEM'::character varying,
+    "createdAt" timestamptz NOT NULL,
+    "updatedAt" timestamptz NOT NULL,
+    "context" json DEFAULT '{}'::json,
+    "notification" json DEFAULT '{}'::json,
+    PRIMARY KEY ("id")
+);
+
+CREATE TABLE "public"."notificationChannel" (
+    "id" varchar NOT NULL,
+    "manager" varchar,
+    "name" varchar,
+    "status" varchar,
+    "type" varchar,
+    "config" json DEFAULT '{}'::json,
+    "created_by" varchar DEFAULT 'SYSTEM'::character varying,
+    "updated_by" varchar DEFAULT 'SYSTEM'::character varying,
+    "createdAt" timestamptz NOT NULL,
+    "updatedAt" timestamptz NOT NULL,
+    "context" json DEFAULT '{}'::json
+    PRIMARY KEY ("id")
+);
+
+
+CREATE TABLE "public"."silences" (
+    "id" text NOT NULL,
+    "manager" text NOT NULL,
+    "alert_id" text NOT NULL,
+    "created_by" text NOT NULL,
+    "updated_by" text NOT NULL,
+    "start_time" timestamptz NOT NULL,
+    "end_time" timestamptz NOT NULL,
+    "context" json,
+    "createdAt" timestamptz NOT NULL,
+    "updatedAt" timestamptz NOT NULL,
+    PRIMARY KEY ("id")
+);
+
+```
+
+Columns Description
+
 1. Alerts table:
 	- Columns:
-		- id (Primary Key): Unique identifier for the alert.
-		- manager(String): Name of the alerting manager used. Enum (prometheus, grafana etc)
-		- name(String): Name of the alert.
-		- status(String): current state of the alert rule (draft, live, retired etc)
-		- description(String): Description of the alert.
-		- expression(String): Conditional Expression for the alert rule.
-		- category(String):  (Infrastructure, API, Ingestion, Processing etc)
-		- severity(String): Severity level of the alert. Enum(critical, warning etc)
-		- labels (Object): Labels if Any.
-		- annotations (Object) : Annotations if any.
-		- frequency(String): How frequently to evaluate this rule (Ex - 1m, 1d etc).
-		- interval (String): Once the alerting condition is breached. It should persist for this interval to fire an alert.
-		- metadata (Object). Optional metadata payload supported by underlying alerting manager.
-		- createdBy: User or system that created the alert.
-		- createdAt: Timestamp indicating when the alert was created.
-		- updatedBy: User of system that updated the alert
-		- updatedAt: Timestamp indicating when the alert was updated.
+		- id: Unique identifier for the alert.
+		- manager: Name of the alerting manager used. Enum (prometheus, grafana etc)
+		- name: Name of the alert.
+		- status: current state of the alert rule (draft, live, retired etc)
+		- description: Description of the alert.
+		- expression: Conditional Expression for the alert rule.
+		- category:  (Infrastructure, API, Ingestion, Processing etc)
+		- severity: Severity level of the alert. Enum(critical, warning etc)
+		- labels: Labels if Any.
+		- annotations : Annotations if any.
+		- frequency: How frequently to evaluate this rule (Ex - 1m, 1d etc).
+		- interval: Once the alerting condition is breached. It should persist for this interval to fire an alert.
+		- metadata:. Optional metadata payload supported by underlying alerting manager.
+		- notification: channel details associated with the rule. 
+		- context: option context to be passed like datasetID, scope etc.
 2. Silence Rules table:
 	- Columns:
-		- id (Primary Key): Unique identifier for the silence rule.
+		- manager: Name of the alerting manager used. Enum (prometheus, grafana etc)
+		- alertId : alert rule identifier to apply the silencing
 		- startTime: Start date and time of the silence rule.
 		- endTime: End date and time of the silence rule.
-		- scope (JSON) scope for the silence rule. Based on the scope passed, it'll silence all alerts which matches the scope.
+		- context: Optional context info to be passed.
+- Notification Table
+	- Columns
+		- manager(String): Name of the alerting manager used. Enum (prometheus, grafana etc)
+		- name: name of the unique notification channel
+		- type: type of channel - slack, teams, email etc
+		- status: current state of the channel (draft, live, retired etc)
+		- config: config object based on the channel type
+		- context: optional context object to be passed along with the channel
 
 ## API Design
 
