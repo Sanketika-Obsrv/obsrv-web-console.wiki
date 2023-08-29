@@ -73,6 +73,19 @@ CREATE TABLE "public"."silences" (
     PRIMARY KEY ("id")
 );
 
+
+CREATE TABLE IF NOT EXISTS "metrics" (
+    "id" varchar NOT NULL,
+    "alias" varchar UNIQUE,
+    "component" varchar,
+    "metric" varchar,
+    "context" json DEFAULT '{}'::json,
+    "createdAt" timestamptz NOT NULL,
+    "updatedAt" timestamptz NOT NULL,
+    PRIMARY KEY ("id")
+);
+
+
 ```
 
 Columns Description
