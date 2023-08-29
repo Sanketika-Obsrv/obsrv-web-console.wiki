@@ -90,7 +90,7 @@ CREATE TABLE IF NOT EXISTS "metrics" (
 
 Columns Description
 
-1. Alerts table:
+- Alerts table:
 	- Columns:
 		- id: Unique identifier for the alert.
 		- manager: Name of the alerting manager used. Enum (prometheus, grafana etc)
@@ -107,7 +107,7 @@ Columns Description
 		- metadata:. Optional metadata payload supported by underlying alerting manager.
 		- notification: channel details associated with the rule. 
 		- context: option context to be passed like datasetID, scope etc.
-2. Silence Rules table:
+- Silence Rules table:
 	- Columns:
 		- manager: Name of the alerting manager used. Enum (prometheus, grafana etc)
 		- alertId : alert rule identifier to apply the silencing
@@ -122,6 +122,11 @@ Columns Description
 		- status: current state of the channel (draft, live, retired etc)
 		- config: config object based on the channel type
 		- context: optional context object to be passed along with the channel
+- Metrics Alias Table <To be used within the query builder>
+	- Columns
+		- alias - alias human readable name for the long prometheus expression
+		- component - component to attach to an expression like API, infra etc
+		- metric - prometheus metric expression
 
 ## API Design
 
