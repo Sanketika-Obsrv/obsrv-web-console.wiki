@@ -73,7 +73,6 @@ CREATE TABLE "public"."silences" (
     PRIMARY KEY ("id")
 );
 
-
 CREATE TABLE IF NOT EXISTS "metrics" (
     "id" varchar NOT NULL,
     "alias" varchar UNIQUE,
@@ -84,7 +83,6 @@ CREATE TABLE IF NOT EXISTS "metrics" (
     "updatedAt" timestamptz NOT NULL,
     PRIMARY KEY ("id")
 );
-
 
 ```
 
@@ -166,54 +164,12 @@ Request
 
 ```
 
-Response
-
-```
-{
-    "id": "api.alert.create",
-    "ver": "string",
-    "params": {
-        "resmsgid": "string",
-        "msgid": "string",
-        "status": "string",
-        "err": "string",
-        "errmsg": "string"
-    },
-    "responseCode": "string",
-    "result": {
-        "id": "string"
-    }
-}
-
-```
-
 ### Publish an alert.
-
 
 GET /alerts/publish/{id}
 
 On publish of an alert rule only the system will create the alert Rule in the underlying alerting manager such as Grafana or prometheus configured for this rule.
 
-Response
-
-```
-{
-    "id": "api.alert.publish",
-    "ver": "string",
-    "params": {
-        "resmsgid": "string",
-        "msgid": "string",
-        "status": "string",
-        "err": "string",
-        "errmsg": "string"
-    },
-    "responseCode": "string",
-    "result": {
-        "id": "string"
-    }
-}
-
-```
 
 ### Retrieve a list of all alerts.
 
@@ -304,27 +260,6 @@ Request
 
 ```
 
-Response
-
-```
-{
-    "id": "api.alert.update",
-    "ver": "string",
-    "params": {
-        "resmsgid": "string",
-        "msgid": "string",
-        "status": "string",
-        "err": "string",
-        "errmsg": "string"
-    },
-    "responseCode": "string",
-    "result": {
-        "id": "string"
-    }
-}
-
-```
-
 ### Retire an alert.
 
 
@@ -335,60 +270,8 @@ Note:- This operation will delete the alert rule and associated policies from th
 User can re publish the record again in the future.
 Web console UI will show the record as RETIRED. User will be given the option to re publish.
 
-Response
 
-```
-{
-    "id": "api.alert.delete",
-    "ver": "string",
-    "params": {
-        "resmsgid": "string",
-        "msgid": "string",
-        "status": "string",
-        "err": "string",
-        "errmsg": "string"
-    },
-    "responseCode": "string",
-    "result": {
-        "id": "string"
-    }
-}
-
-```
-
-### Escalate an alert.
-
-
-GET /alerts/escalate/{alertId}
-
-Escalate an alert that requires immediate attention.
-Response
-
-```
-{
-    "id": "api.alert.escalate",
-    "ver": "string",
-    "params": {
-        "resmsgid": "string",
-        "msgid": "string",
-        "status": "string",
-        "err": "string",
-        "errmsg": "string"
-    },
-    "responseCode": "string",
-    "result": {
-        "id": "string"
-    }
-}
-
-```
-
-### Silence an Alert <TODO>
-
-
-Approaches -
-
-1 - An alert rule defines the conditions that trigger an alert. When an alert is triggered, it enters a specific state, such as "pending," "firing," or "resolved.". To silence an alert, you can modify the alert rule associated with it or set the state of the alert to "pending" or "suppressed.". In the new state it won't fire new alerts. This approach is used by Grafana alerting manager.
+### Silencing Alert
 
 POST /alerts/silence - Silence alerts
 
@@ -451,9 +334,7 @@ Request
     "alias": "Node CPU Usage (%)",
     "component": "Infrastructure",
     "metric": "(cluster:node_cpu:ratio_rate[$interval]{cluster=''}) * 100",
-    "context": {
-        "$interval": "5m"
-    }
+    "context": {}
 }
 ```
 
@@ -499,23 +380,7 @@ DELETE /alerts/metrics/{{id}}
 
 ### Notification Channel Table:
 
-```
-- Columns:
-	- id (Primary Key): Unique identifier for the notification Channel.
-	- manager(String): Name of the alerting manager used. Enum (prometheus, grafana etc).
-            - status (String): status Enum(live, draft, retired)
-	- name(String): Unique Name of the Notification Channel.
-	- type(String): Type of the Supported Notification Channel. Enum(Slack, Email etc).
-	- config(JSON): configurations required for the notification channel to work.
-        -  createdBy: User or system that created the channel.
-	- createdAt: Timestamp indicating when the channel was created.
-	- updatedBy: User of system that updated the channel.
-	- updatedAt: Timestamp indicating when the channel was updated.
-
-```
-
 [Creation Workflow Diagram](https://drive.google.com/file/d/1VpRlCJZtfzyAhed5baL1KnhQniUJzzyu/view)
-
 
 ### API DESIGN
 
@@ -535,7 +400,6 @@ This endpoint should return list of all the supported channels Types masterdata 
 
 
 ### Create channel
-
 
 POST /alerts/notification
 
