@@ -555,3 +555,45 @@ Pass the ID along with the updated start and end date to edit the silence.
 DELETE /alerts/silence/{silenceID}
 
 Removes silence from a particular rule.
+
+
+## Registering An Alert Rule from Any Service
+
+```
+{
+  "name": "Invalid Schema Events - IMD",
+  "description": "Trigger an alert in the event that number of Invalid Events Percentage goes above 5%",
+  "expression": "percent(imd_failed_events) > 5",
+  "severity": "warning",
+  "category": "ingestion",
+  "interval": "1m",
+  "frequency": "2m",
+  "labels": {},
+  "annotations": {
+    "summary": "Invalid Batch Events Percentage ratio is above 5 %"
+  },
+  "metadata": {
+    "queryBuilderContext": {
+      "category": "ingestion",
+      "metric": "percent(imd_failed_events)",
+      "operator": "gt",
+      "threshold": 5
+    },
+    "publish": true
+  },
+  "context": {
+    "dataset": "1231-3123-123-312-3233",
+    "job": "preprocessor",
+    "connector": {
+      "id": "12-232-4343-342"
+    }
+  },
+  "notification": {}
+}
+
+```
+
+
+
+
+
