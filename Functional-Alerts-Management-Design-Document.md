@@ -124,8 +124,7 @@ Columns Description
 		- alias - alias human readable name for the long prometheus expression
 		- component - component to attach to an expression like API, infra etc
 		- metric - prometheus metric expression
-                - context - optional context object
-
+		- context - optional context  object
 ## API Design
 
 
@@ -140,27 +139,35 @@ Request
 
 ```
 {
-    "name": "Container Memory usage",
-    "manager": "grafana",
-    "description": "Fire an alert if the container memory usage goes above 80% within any namespace",
-    "expression": "sum(rate(container_cpu_usage_seconds_total)  by (container, namespace) > 80",
-    "severity": "warning",
-    "category": "infrastructure",
-    "interval": "10m",
-    "frequency": "2m",
-    "labels": {
-        "component": "infra"
-    },
-    "annotations": {
-        "summary": "high memory usage"
-    },
-    "metadata": {
-        "metric": "sum(rate(container_cpu_usage_seconds_total)  by (container, namespace)",
-        "operator": "gt",
-        "threshold": "80"
+  "name": "Container Memory usage",
+  "manager": "grafana",
+  "description": "Fire an alert if the container memory usage goes above 80% within any namespace",
+  "expression": "rate(http_request_duration_milliseconds_sum[1h]) / rate(http_request_duration_milliseconds_count[1h]) > 20",
+  "severity": "warning",
+  "category": "infrastructure",
+  "interval": "10m",
+  "frequency": "2m",
+  "labels": {
+    "component": "infra"
+  },
+  "annotations": {
+    "summary": "high memory usage"
+  },
+  "metadata": {
+    "queryBuilderContext": {
+      "category": "api",
+      "metric": "rate(http_request_duration_milliseconds_sum[1h]) / rate(http_request_duration_milliseconds_count[1h])",
+      "operator": "gt",
+      "threshold": 20
     }
+  },
+  "context": {},
+  "notification": {
+    "channels": [
+      "ae31872e-a242-477e-b13f-24cc1165f8bd"
+    ]
+  }
 }
-
 ```
 
 ### Publish an alert.
@@ -247,27 +254,6 @@ Note:- This operation will delete the alert rule and associated policies from th
 
 User can re publish the record again in the future.
 Web console UI will show the record as RETIRED. User will be given the option to re publish.
-
-
-### Silencing Alert
-
-POST /alerts/silence - Silence alerts
-
-Silences alerts based on the passed scope.
-
-Request
-
-```
-{
-    "startTime": "",
-    "endTime": "",
-    "scope": {
-        "ruleName": "highDiskUsage",
-         ...others
-    }
-}
-
-```
 
 ---
 
@@ -398,6 +384,20 @@ Request Example for Slack Channel
 
 ```
 
+Request Example for Ms Teams Channel
+
+```
+{
+    "manager": "grafana",
+    "name": "Ms Teams Notification Channel",
+    "type": "Slack",
+    "config": {
+        "webHookUrl": ""
+    }
+}
+
+```
+
 Request Example for Email Channel
 
 ```
@@ -414,14 +414,11 @@ Request Example for Email Channel
 
 ### Publish Channel
 
-
 GET /alerts/notification/publish/${id}
 
 This endpoint will take the config and create a notification channel in the underlying alerting manager based on the selected manager type.
 
-
 ### Update channel
-
 
 PATCH /alerts/notification/${id}
 
@@ -440,9 +437,7 @@ Request
 
 ### Delete channel
 
-
 DELETE /alerts/notification/${id}
-
 
 ### Get all channels
 
@@ -463,11 +458,9 @@ Request
 
 ### Get channel by id
 
-
 GET /alerts/notification/${id}
 
 ### Test notification Channel
-
 
 POST /alerts/notification/test/${id}
 
@@ -485,7 +478,6 @@ Request
 Note:- This feature is available once the channel is in live state. It will appear as a dialog box in the UI.
 
 [UI Screen To Send Test Message to a channel](https://drive.google.com/file/d/1RRWIx8O2FcIjmpp8zTsmVLWfe8VGchcN/view?usp=share_link)
-
 
 ### Attaching a channel to Rule.
 
@@ -521,179 +513,45 @@ Solution:-
 
 [UI Screen To Send Test Message to a channel](https://drive.google.com/file/d/1RRWIx8O2FcIjmpp8zTsmVLWfe8VGchcN/view?usp=share_link)
 
-## Query builder
 
-POST - /alerts/query/build
+## Silence an Alert 
 
-models will define all the operands which are required in the expression refId - reference to the operand to be used in the further operations labels - Optional - If given will add the labels to the operands.
+### Create a silence
 
-Supported binary operations
+POST /alerts/silence
 
-+, -, *, /, %, ^, !=, ==, >, <, >=, <=, and , or
-
-Request
-
-Example - 1
+Request body
 
 ```
 {
-    "models": [
-        {
-            "refId": "A",
-            "expr": "nodeTotalApiCalls",
-            "labels": [
-                {
-                    "key": "job",
-                    "operator": "=",
-                    "value": "web-console-ext"
-                },
-                {
-                    "key": "component",
-                    "operator": "=",
-                    "value": "infra"
-                }
-            ]
-        },
-        {
-            "refId": "B",
-            "expr": "20"
-        }
-    ],
-    "operations": [
-        {
-            "type": "binary",
-            "operation": "lt",
-            "params": [
-                "A",
-                "B"
-            ]
-        }
-    ]
+    "startDate": "2023-08-30T10:04:28Z",
+    "endDate": "2023-08-31T10:04:28Z",
+    "alertId": "568a9c31-85e2-4286-95e3-2aa592aeb7ce",
+    "manager": "grafana"
 }
-
 ```
-Result - nodeTotalApiCalls{job="web-console-ext", component="infra"} < 20
 
-Example - 2
+### Fetch all silences
 
+GET /alerts/silence/search
+
+Fetch all the silences created along with their respective affected alert.
+
+### Edit silence 
+
+PATCH /alerts/silence/{silenceID}
+
+Request body
 ```
 {
-    "models": [
-        {
-            "refId": "A",
-            "expr": "nodeFailedApiCalls",
-            "labels": [
-                {
-                    "key": "job",
-                    "operator": "=",
-                    "value": "web-console-ext"
-                },
-                {
-                    "key": "component",
-                    "operator": "=",
-                    "value": "infra"
-                }
-            ]
-        },
-        {
-            "refId": "A",
-            "expr": "nodeTotalApiCalls",
-            "labels": [
-                {
-                    "key": "job",
-                    "operator": "=",
-                    "value": "web-console-ext"
-                },
-                {
-                    "key": "component",
-                    "operator": "=",
-                    "value": "infra"
-                }
-            ]
-        },
-        {
-            "refId": "C",
-            "expr": 10
-        }
-    ],
-    "operations": [
-        {
-            "index": 0,
-            "type": "binary",
-            "operation": "/",
-            "params": [
-                "A",
-                "B"
-            ],
-            "refId": "D"
-        },
-        {
-            "index": 1,
-            "type": "binary",
-            "operation": "lt",
-            "params": [
-                "D",
-                "C"
-            ]
-        }
-    ]
+    "startTime": "2023-08-31T10:50:59Z",
+    "endTime": "2023-09-01T10:30:59Z"
 }
-
 ```
+Pass the ID along with the updated start and end date to edit the silence.
 
-Result -  (nodeFailedApiCalls{job="web-console-ext", component="infra"} / nodeTotalApiCalls{job="web-console-ext", component="infra"} ) < 10
+### Delete silence
 
-Example - 3
+DELETE /alerts/silence/{silenceID}
 
-```
-{
-    "models": [
-        {
-            "refId": "A",
-            "expr": "nodeFailedApiCalls",
-            "labels": [
-                {
-                    "key": "job",
-                    "operator": "=",
-                    "value": "web-console-ext"
-                }
-            ]
-        },
-        {
-            "refId": "B",
-            "expr": 1
-        }
-    ],
-    "operations": [
-        {
-            "index": 0,
-            "type": "unary",
-            "operation": "sum",
-            "context": {
-                "by": "job"
-            },
-            "params": [
-                "A"
-            ],
-            "refId": "C"
-        },
-        {
-            "index": 1,
-            "type": "binary",
-            "operation": "lt",
-            "context": {
-                "by": "job"
-            },
-            "params": [
-                "C",
-                "B"
-            ]
-        }
-    ]
-}
-
-```
-Result = (sum by (job) nodeTotalApiCalls{job="web-console-ext"}) < 1
-
-
-Actions Handler API for alerts <TODO>
+Removes silence from a particular rule.
